@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/chrome-addon" },
-  openGraph: { title, description, url: "/chrome-addon" },
+  openGraph: { title, description, url: "/chrome-addon", images: ["/opengraph-image"] },
 };
 
 export default function ChromeAddon() {

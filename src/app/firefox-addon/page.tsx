@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/firefox-addon" },
-  openGraph: { title, description, url: "/firefox-addon" },
+  openGraph: { title, description, url: "/firefox-addon", images: ["/opengraph-image"] },
 };
 
 export default function FirefoxAddon() {

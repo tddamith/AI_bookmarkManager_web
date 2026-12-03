@@ -4,6 +4,7 @@ import { ParallaxLayer } from "@/components/motion/parallax-layer";
 import { Reveal } from "@/components/motion/reveal";
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { ButtonLink } from "@/components/ui/button";
 import { container, SectionHeading } from "@/components/ui/section-heading";
 import { PayNote, ProPrice } from "@/components/plans/pro-price";
@@ -295,6 +296,10 @@ export function CtaFooter() {
             >
               Terms
             </Link>
+            <Link href={links.cookies} className="text-footer-text underline-offset-4 hover:text-white">
+              Cookies
+            </Link>
+            <CookieSettingsButton className="text-footer-text underline-offset-4 hover:text-white" />
             <a
               href={links.contact}
               className="text-footer-text underline-offset-4 hover:text-white"

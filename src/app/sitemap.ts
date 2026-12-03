@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    ...(legalReady ? [links.terms, links.privacy].map((path) => ({ url: absoluteUrl(path), changeFrequency: "yearly" as const, priority: 0.3 })) : []),
+    { url: absoluteUrl(links.contact), lastModified: new Date("2026-12-03"), changeFrequency: "yearly" as const, priority: 0.4 },
+    ...(legalReady ? [links.terms, links.privacy, links.cookies].map((path) => ({ url: absoluteUrl(path), changeFrequency: "yearly" as const, priority: 0.3 })) : []),
   ];
 }

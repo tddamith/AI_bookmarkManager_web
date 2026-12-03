@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { Logo } from "@/components/landing/header-hero";
 import { legal, legalReady, links } from "@/lib/site";
 
@@ -32,13 +33,34 @@ export function LegalTable({ caption, head, rows }: { caption: string; head: str
 }
 
 /** Shared frame for the Terms of Service and the Privacy Policy. */
-export function LegalPage({ title, intro, sections, other }: { title: string; intro: ReactNode; sections: LegalSection[]; other: { href: string; label: string } }) {
+export function SiteHeader({ other }: { other?: { href: string; label: string } }) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink px-6 py-4">
+      <Logo />
+      {other && <Link href={other.href} className="text-sm text-ink-soft hover:text-ink">{other.label}</Link>}
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-ink px-6 py-6">
+      <nav aria-label="Footer" className="mx-auto flex w-full max-w-[760px] flex-wrap gap-6 text-sm">
+        <Link href="/">Home</Link>
+        <Link href={links.privacy}>Privacy Policy</Link>
+        <Link href={links.terms}>Terms of Service</Link>
+        <Link href={links.cookies}>Cookie Policy</Link>
+        <CookieSettingsButton />
+        <Link href={links.contact}>Contact</Link>
+      </nav>
+    </footer>
+  );
+}
+
+export function LegalPage({ title, intro, summary, sections, other }: { title: string; intro: ReactNode; summary?: string[]; sections: LegalSection[]; other: { href: string; label: string } }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink px-6 py-4">
-        <Logo />
-        <Link href={other.href} className="text-sm text-ink-soft hover:text-ink">{other.label}</Link>
-      </header>
+      <SiteHeader other={other} />
 
       <main id="main" className="mx-auto flex w-full max-w-[760px] grow flex-col gap-10 px-6 py-14">
         <div className="flex flex-col gap-4">
@@ -52,6 +74,15 @@ export function LegalPage({ title, intro, sections, other }: { title: string; in
           )}
         </div>
 
+        {summary && summary.length > 0 && (
+          <section aria-labelledby="short-version" className="flex flex-col gap-3 rounded-card bg-lime p-6">
+            <h2 id="short-version" className="text-sm font-normal text-ink-soft">The short version —</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-lg leading-snug tracking-[-0.01em] text-ink">
+              {summary.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+          </section>
+        )}
+
         <nav aria-label="On this page">
           <ol className="m-0 flex list-none flex-col border-b border-ink p-0">
             {sections.map((s, i) => (
@@ -64,6 +95,7 @@ export function LegalPage({ title, intro, sections, other }: { title: string; in
             ))}
           </ol>
         </nav>
+        <p className="-mt-4 text-[15px] text-ink-muted">Questions? <Link href={links.contact} className="font-medium text-ink underline underline-offset-4">Contact us</Link></p>
 
         {sections.map((s) => (
           <section
@@ -78,13 +110,7 @@ export function LegalPage({ title, intro, sections, other }: { title: string; in
         ))}
       </main>
 
-      <footer className="border-t border-ink px-6 py-6">
-        <nav aria-label="Footer" className="mx-auto flex w-full max-w-[760px] flex-wrap gap-6 text-sm">
-          <Link href="/">Home</Link>
-          <Link href={links.privacy}>Privacy Policy</Link>
-          <Link href={links.terms}>Terms of Service</Link>
-        </nav>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { GoogleTagManager } from "@/components/google-tag-manager";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import "./globals.css";
@@ -104,6 +106,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         <JsonLd data={websiteJsonLd} />
+        <GoogleTagManager />
+        <CookieConsent />
       </body>
     </html>
   );

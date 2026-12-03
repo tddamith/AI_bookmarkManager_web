@@ -151,6 +151,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       intro={<p>The rules for using {siteConfig.name}, in plain language.</p>}
+      summary={["Your bookmarks stay yours.", "Free is free; Pro renews until you cancel.", "AI suggestions can be wrong, so you stay in control."]}
       sections={sections}
       other={{ href: links.privacy, label: "Privacy Policy" }}
     />

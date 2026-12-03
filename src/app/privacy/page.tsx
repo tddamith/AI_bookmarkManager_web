@@ -93,7 +93,7 @@ const sections: LegalSection[] = [
           <li>take payments, apply plan limits and answer support requests;</li>
           <li>protect the service from abuse and fix faults, and meet legal obligations.</li>
         </ul>
-        <p>We do not sell your information, show advertising or use analytics trackers.</p>
+        <p>We do not sell your information or show advertising. Analytics and marketing cookies run only if you allow them (see Cookies and browser storage).</p>
         <p>Where the law requires a legal basis, we rely on our agreement with you, our legitimate interest in running a secure service, your consent for optional features, and legal obligations.</p>
       </>
     ),
@@ -113,6 +113,7 @@ const sections: LegalSection[] = [
             ["Brevo", "Email", "Your email address, name and the message"],
             ["Google", "Sign-in, if you choose it", "What Google needs to sign you in"],
             ["Google", "Site icons in the web library", "Your browser asks Google for the icon of each saved site, which reveals the site’s domain and your IP address"],
+            ["Google (Tag Manager)", "Website analytics and ad measurement, only if you allow them", "Cookie identifiers, pages viewed, device and browser details and approximate location"],
             ["Google Fonts", "Typefaces in the extension and emails", "Your IP address and basic request details"],
             [legal.hosting, "Hosting", "Everything the service processes, including server logs"],
           ]}
@@ -130,12 +131,16 @@ const sections: LegalSection[] = [
     title: "Cookies and browser storage",
     body: (
       <>
-        <p>The website uses only what it needs to work. There are no advertising or analytics cookies.</p>
+        <p>
+          The website sets the cookies it needs to work. Analytics and marketing cookies are off until you allow them in Cookie settings (in the
+          footer), and you can change your choice at any time. Details are in the <Link href={links.cookies}>Cookie Policy</Link>.
+        </p>
         <LegalTable
           caption="Cookies"
           head={["Cookie", "Purpose", "Lasts"]}
           rows={[
             ["tidypin_session", "Keeps you signed in", "30 days, or until you close the browser if you don’t choose to stay signed in"],
+            ["tidypin_consent", "Remembers your cookie choices", "1 year"],
             ["tidypin_plan", "Remembers that an account has chosen a plan", "1 year"],
             ["tidypin_onboarded", "Remembers that you have seen the setup screen", "1 year"],
             ["tidypin_folders_open", "Remembers whether the folder list is open", "1 year"],
@@ -224,6 +229,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       intro={<p>What {siteConfig.name} collects, where it goes and what you can do about it.</p>}
+      summary={["We only read pages you choose to save.", "We never sell your data or use it for ads.", "You can ask us to export or delete your data any time."]}
       sections={sections}
       other={{ href: links.terms, label: "Terms of Service" }}
     />
