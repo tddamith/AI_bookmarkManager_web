@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { authApiUrl } from "@/lib/auth";
-import { getSession } from "@/lib/session";
+import { busy } from "@/lib/backend";
+import { resolveSession } from "@/lib/session";
 
 /**
  * POST /api/auth/verify { code } — checks the 6-digit email code.
  * Backend: POST {AUTH_API_URL}/auth/verify { code } → 200 | 400 { error: "wrong_code", triesLeft }
  */
 export async function POST(request: Request) {
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable") return busy();
   if (!session) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
   const code = typeof body?.code === "string" ? body.code.trim() : "";

@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — AI bookmark manager that organizes itself`,
+    default: `${siteConfig.name} — AI Bookmark Manager Chrome & Firefox Add-on`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -68,7 +68,7 @@ const websiteJsonLd = {
       "@id": absoluteUrl("/#organization"),
       name: siteConfig.name,
       url: siteConfig.url,
-      logo: absoluteUrl("/icon.svg"),
+      logo: absoluteUrl("/icon.png"),
     },
     {
       "@type": "WebSite",

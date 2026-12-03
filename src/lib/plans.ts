@@ -28,6 +28,8 @@ export type SubscriptionState = {
   status: SubscriptionStatus;
   paypalStatus: string | null;
   subscriptionId: string | null;
+  /** The PayPal account that pays. Missing on records the API hasn't re-checked since it started storing it. */
+  payerEmail?: string | null;
   autoRenew: boolean;
   startedAt: string | null;
   periodStart: string | null;
@@ -80,6 +82,14 @@ export function freeEntitlements(catalog: Catalog = FALLBACK_CATALOG): Entitleme
 
 export const planOf = (catalog: Catalog, id: PlanId) =>
   catalog.plans.find((p) => p.id === id) ?? FALLBACK_CATALOG.plans.find((p) => p.id === id)!;
+
+/** What Pro includes, with the limits the API reports (plans page and payment success page). */
+export const proFeatureList = ({ limits }: CatalogPlan) => [
+  limits.ai_credits ? `${limits.ai_credits.toLocaleString("en-US")} AI suggestions and summaries a month` : "Unlimited AI suggestions and summaries",
+  "One-tap tidy-up",
+  "Dashboard insights and For you picks",
+  limits.devices ? `Sync on up to ${limits.devices} devices` : "Sync on all devices",
+];
 
 export function formatMoney(value: string | null | undefined, currency = "USD") {
   const n = Number(value);

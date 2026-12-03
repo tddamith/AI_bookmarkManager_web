@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/landing/header-hero";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
 import { SkipButton, WelcomeChoices } from "@/components/welcome/choices";
 import { hasBookmarks } from "@/lib/library";
-import { getSession } from "@/lib/session";
+import { resolveSession } from "@/lib/session";
 import { links } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 const steps = ["01 — Get started", "02 — Import", "03 — All sorted"];
 
 async function Content() {
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable") return <ServiceUnavailable />;
   if (!session) redirect(`/signin?next=${links.welcome}`);
   if (!session.verified) redirect("/verify");
   // Shown on first visit, and again whenever the library is still empty. Done once there is something in it.

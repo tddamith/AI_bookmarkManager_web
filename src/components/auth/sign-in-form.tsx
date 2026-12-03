@@ -75,8 +75,9 @@ export function SignInForm({
         new URLSearchParams(window.location.search).get("next"),
       );
       // Email not verified yet → finish that first, then continue to where they were going.
+      // An emailed verification link (next=/verify?code=…) goes there as it is, so the code stays filled in.
       router.push(
-        data.verified === false
+        data.verified === false && !next.startsWith("/verify")
           ? `/verify?next=${encodeURIComponent(next)}`
           : next,
       );

@@ -9,7 +9,7 @@ import type { Item, PipelineStore } from "@/lib/import-pipeline";
  * the browser extension syncs with, so the web portal and the add-on always show the same library. Otherwise they live in
  * the built-in file store. Opens + dead-link counts are always kept locally (the API has no such fields).
  *
- * Sync item → web bookmark: folderPath → folder (root tokens and a leading "Stash" folder are hidden), note → summary,
+ * Sync item → web bookmark: folderPath → folder (root tokens and a leading "Tidypin" folder are hidden), note → summary,
  * tags → tags, and the web-only flags are stored as tags: `favorite` and `read-later`.
  * Duplicates (same URL ignoring #fragment, trailing "/" and case) are rejected by the API and skipped here too.
  */
@@ -26,7 +26,8 @@ type SyncResponse = { cursor: number; changes: SyncItem[]; more: boolean; reset?
 async function post(ctx: Ctx, path: string, body: unknown) {
   return fetch(`${authApiUrl()}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${ctx.token}` },
+    // x-device-id: the website is part of every plan and must not use up the account's sync-device limit (the extension needs it).
+    headers: { "content-type": "application/json", authorization: `Bearer ${ctx.token}`, "x-device-id": "web-portal" },
     body: JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
@@ -35,11 +36,30 @@ async function post(ctx: Ctx, path: string, body: unknown) {
 
 const normUrl = (u: string) => u.trim().replace(/#.*$/, "").replace(/\/$/, "").toLowerCase();
 
+// The app's own bookmark folder, in "Other bookmarks". "Stash" is its old name, still present in data synced before the rename.
+const APP_FOLDER = "Tidypin";
+const APP_FOLDER_NAMES = new Set([APP_FOLDER.toLowerCase(), "stash"]);
+
+/** What lies below the app's own folder, or null when the path isn't in it. A folder of that name elsewhere is the person's own. */
+function belowAppFolder(path: string[]): string[] | null {
+  const p = path[0] === "@other" ? path.slice(1) : path;
+  return APP_FOLDER_NAMES.has(p[0]?.toLowerCase() ?? "") ? p.slice(1) : null;
+}
+
+/** A pre-rename path under its new name, so the website never writes the old one back (the extension maps it the same way). */
+const renamed = (path: string[]) => (path[0] === "@other" && path[1] === "Stash" ? ["@other", APP_FOLDER, ...path.slice(2)] : path);
+
 function folderName(path: string[] = []): string | null {
-  const p = [...path];
-  if (p[0] && ROOTS.has(p[0])) p.shift();
-  if (p[0]?.toLowerCase() === "stash") p.shift();
+  const p = belowAppFolder(path) ?? (ROOTS.has(path[0]) ? path.slice(1) : path);
   return p.length ? p.join(SEP) : null;
+}
+
+/**
+ * May sorting move this bookmark? Only Tidypin's own ("Tidypin/…": web saves, uploads, the extension's organized copies) or one
+ * with no folder at all. Anything else mirrors the person's own browser bookmark: moving it here moves it in their browser.
+ */
+function sortable(path: string[] = []) {
+  return !path.length || belowAppFolder(path) !== null;
 }
 
 function toMark(it: SyncItem): Mark {
@@ -84,8 +104,9 @@ async function pullAll(ctx: Ctx): Promise<SyncItem[]> {
 /** Push changes (≤500 per request) without pulling. Returns how many were rejected as duplicates. */
 async function pushChanges(ctx: Ctx, changes: Partial<SyncItem>[]) {
   let duplicates = 0;
-  for (let i = 0; i < changes.length; i += 500) {
-    const res = await post(ctx, "/sync", { cursor: 0, quiet: true, changes: changes.slice(i, i + 500) });
+  const out = changes.map((c) => (c.folderPath ? { ...c, folderPath: renamed(c.folderPath) } : c));
+  for (let i = 0; i < out.length; i += 500) {
+    const res = await post(ctx, "/sync", { cursor: 0, quiet: true, changes: out.slice(i, i + 500) });
     if (!res.ok) throw new Error(`sync ${res.status}`);
     duplicates += ((await res.json()) as SyncResponse).duplicates?.length ?? 0;
   }
@@ -128,7 +149,7 @@ export async function importSummary(ctx: Ctx) {
 
 const tagsOf = (m: { tags: string[]; fav: boolean; later: boolean }) => [...m.tags, ...(m.later ? ["read-later"] : []), ...(m.fav ? ["favorite"] : [])];
 
-/** Folder name → path. Reuses an existing folder's exact path when the name matches; new folders go under Other bookmarks › Stash. */
+/** Folder name → path. Reuses an existing folder's exact path when the name matches; new folders go under Other bookmarks › Tidypin. */
 function pathFor(name: string | null | undefined, items: SyncItem[]): string[] {
   const n = name?.trim();
   if (!n) return [];
@@ -137,7 +158,7 @@ function pathFor(name: string | null | undefined, items: SyncItem[]): string[] {
     // keep the matched folder's own prefix, but the full path of that folder (not of the item's parent)
     return hit.folderPath;
   }
-  return ["@other", "Stash", ...n.split(SEP).map((p) => p.trim().slice(0, 120)).filter(Boolean)];
+  return ["@other", APP_FOLDER, ...n.split(SEP).map((p) => p.trim().slice(0, 120)).filter(Boolean)];
 }
 
 export async function addBookmark(ctx: Ctx, input: { url: string; title?: string; folderName?: string | null }) {
@@ -216,7 +237,7 @@ export async function importBatch(ctx: Ctx, input: ImportInput) {
       const folder = b.folderName ?? (b.folderId ? names.get(b.folderId) : null);
       changes.push({
         syncId: crypto.randomUUID(), url: b.url, title: b.title?.trim() || b.url, deleted: false, tags: [], note: "", remindAt: null,
-        folderPath: folder ? ["@other", "Stash", ...folder.split(SEP).map((p) => p.trim()).filter(Boolean)] : ["@other", "Stash", "Inbox"],
+        folderPath: folder ? ["@other", APP_FOLDER, ...folder.split(SEP).map((p) => p.trim()).filter(Boolean)] : ["@other", APP_FOLDER, "Inbox"],
         clientAt: b.savedAt ?? Date.now(),
       });
     }
@@ -225,12 +246,13 @@ export async function importBatch(ctx: Ctx, input: ImportInput) {
   }
   const imp = input.import;
   const status = imp?.status === "idle" || imp?.status === "importing" || imp?.status === "done" ? imp.status : prev?.status === "done" ? "importing" : (prev?.status ?? "importing");
-  await post(ctx, "/sync/import-state", {
+  const saved = await post(ctx, "/sync/import-state", {
     total: typeof imp?.total === "number" ? imp.total : prev?.total ?? 0,
     done: (prev?.done ?? 0) + added + (batch.length - added),
     stage: status === "done" ? 3 : typeof imp?.stage === "number" ? imp.stage : prev?.stage ?? 0,
     duplicates, dead: typeof imp?.dead === "number" ? imp.dead : prev?.dead ?? 0, status,
-  }).catch(() => undefined);
+  });
+  if (!saved.ok) throw new Error(`import-state ${saved.status}`);   // a lost "done" would leave the import "importing" for good
 }
 
 /** Cheap "does this user have any bookmarks?" check (used to route empty libraries to Get started). */
@@ -289,7 +311,7 @@ export function createPipelineStore(ctx: Ctx): PipelineStore {
       const change: Partial<SyncItem> = {
         syncId: id, url: it.url, title: it.title, deleted: false, clientAt: Date.now(), remindAt: it.remindAt ?? null,
         note: p.summary !== undefined ? p.summary.slice(0, 1500) : it.note ?? "",
-        folderPath: p.folder !== undefined ? pathFor(p.folder, cache) : it.folderPath ?? [],
+        folderPath: p.folder !== undefined && sortable(it.folderPath) ? pathFor(p.folder, cache) : it.folderPath ?? [],
         tags: tagsOf({ tags, later: m.later, fav: m.fav }),
       };
       Object.assign(it, change);   // keep the cache current so later updates (and folder paths) see this one

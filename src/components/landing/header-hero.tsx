@@ -1,21 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 import { HeroBanner } from "@/components/landing/hero-banner";
 import { ButtonLink } from "@/components/ui/button";
-import { BookmarkIcon } from "@/components/ui/icons";
 import { container } from "@/components/ui/section-heading";
 import { links, siteConfig } from "@/lib/site";
 
-export function Logo({ dark = false }: { dark?: boolean }) {
+export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label={`${siteConfig.name} home`}>
-      <span
-        className={`flex size-8 items-center justify-center rounded-full ${dark ? "bg-lime" : "bg-ink"}`}
-      >
-        <BookmarkIcon size={13} fill={dark ? "#111111" : "#D4FA1E"} />
-      </span>
-      <span className={`text-sm font-semibold tracking-[0.06em] ${dark ? "text-white" : "text-ink"}`}>
-        TIDYPIN
-      </span>
+    <Link href="/" className="flex items-center no-underline" aria-label={`${siteConfig.name} home`}>
+      <Image src="/logo.png" alt={siteConfig.name} width={448} height={150} priority className="h-14 w-auto max-w-full" />
     </Link>
   );
 }

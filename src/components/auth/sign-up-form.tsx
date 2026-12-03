@@ -95,7 +95,9 @@ export function SignUpForm({ initialError = null }: { initialError?: string | nu
       <label className="flex items-start gap-2.5 text-sm leading-[1.45] text-ink-muted">
         <input id={`${id}-terms`} type="checkbox" name="terms" aria-invalid={bad("terms")} aria-describedby={describe} className="mt-0.5 size-[18px] shrink-0 accent-ink" />
         <span>
-          I agree to the <Link href={links.terms}>Terms</Link> and <Link href={links.privacy}>Privacy Policy</Link>
+          {/* A new tab, so reading them doesn't wipe what has been typed into the form. */}
+          I agree to the <Link href={links.terms} target="_blank" className="underline underline-offset-4">Terms</Link> and{" "}
+          <Link href={links.privacy} target="_blank" className="underline underline-offset-4">Privacy Policy</Link>
         </span>
       </label>
 

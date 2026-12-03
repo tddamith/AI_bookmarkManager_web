@@ -11,8 +11,11 @@ export const PRICING = {
   },
   pro: {
     yearlyPrice: 29,             // replaces [PRICE]
-    /** Optional monthly price. Leave null for a yearly-only plan (the plans page then hides the Monthly/Yearly switch). */
-    monthlyPrice: null as null | number,
+    /**
+     * Optional monthly price. Set to null for a yearly-only plan (the plans page then hides the Monthly/Yearly switch).
+     * Must equal the API's PRO_PRICE_MONTHLY and what its PayPal monthly plan (PAYPAL_PLAN_MONTHLY) charges.
+     */
+    monthlyPrice: 6.99 as null | number,
     // Optional promo. Set to null to turn it off.
     promo: null as null | { price: number; label: string; endsAt?: string },
     // e.g. { price: 19, label: "Launch offer", endsAt: "2026-12-31" }

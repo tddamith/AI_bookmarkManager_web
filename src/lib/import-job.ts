@@ -32,7 +32,7 @@ export async function startImportJob(ctx: Ctx, opts: { ai?: Ai; force?: boolean 
   if (s.status === "idle" && s.library === 0) return { started: false, reason: "nothing" };
 
   const store = createPipelineStore(ctx);
-  const promise = runPipeline(store, opts.ai ?? defaultAi, (m) => console.log("[tidypin-import:server]", ctx.userId, m)).finally(() => jobs().delete(ctx.userId));
+  const promise = runPipeline(store, opts.ai ?? defaultAi, (m) => console.log("[tidypin-import:server]", ctx.userId, m), s.stats.duplicates).finally(() => jobs().delete(ctx.userId));
   jobs().set(ctx.userId, { startedAt: Date.now(), promise });
   return { started: true, promise };
 }

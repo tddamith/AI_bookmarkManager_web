@@ -1,9 +1,17 @@
 export const SESSION_COOKIE = "tidypin_session";
 export const THIRTY_DAYS = 60 * 60 * 24 * 30;
 export const ONBOARDED_COOKIE = "tidypin_onboarded";
-export const PLAN_COOKIE = "tidypin_plan"; // set once the user has picked (or skipped) a plan
+export const PLAN_COOKIE = "tidypin_plan"; // ids of the accounts that have picked (or skipped) a plan in this browser
 export const OAUTH_COOKIE = "tidypin_oauth"; // short-lived Google sign-in state (state, PKCE verifier, nonce)
 export const GSI_NONCE_COOKIE = "tidypin_gnonce"; // nonce for the Sign in with Google button / One Tap
+
+/**
+ * PLAN_COOKIE is shared by everyone using the browser, so it must name accounts: a plain "yes" would make every later sign-up
+ * skip the plan screen. Value: account ids joined by ".", newest last. (An old "1" value matches no account.)
+ */
+export const listsAccount = (cookie: string | undefined, userId: string) => (cookie ?? "").split(".").includes(userId);
+export const addAccount = (cookie: string | undefined, userId: string) =>
+  [...(cookie ?? "").split(".").filter((id) => id.length > 1 && id !== userId), userId].slice(-10).join(".");
 
 /** Backend base URL, e.g. https://api.tidypin.com — set AUTH_API_URL in .env.local */
 export const authApiUrl = () => (process.env.AUTH_API_URL ?? "").replace(/\/$/, "");

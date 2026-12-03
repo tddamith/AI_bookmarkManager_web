@@ -42,6 +42,20 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // The payment success screen is served at the billing URL. beforeFiles: it has to win over the Plan & billing page.
+      beforeFiles: [
+        {
+          source: "/account/billing",
+          has: [{ type: "query", key: "checkout", value: "success" }],
+          destination: "/billing/success",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

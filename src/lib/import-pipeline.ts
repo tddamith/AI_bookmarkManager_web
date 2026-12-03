@@ -53,8 +53,9 @@ async function each<T>(items: T[], fn: (x: T) => Promise<void>, tick: () => Prom
   }
 }
 
-export async function runPipeline(store: PipelineStore, ai: Ai, log: (msg: string) => void = () => undefined): Promise<JobState> {
-  const state: JobState = { status: "importing", stage: 0, done: 0, total: 0, duplicates: 0, dead: 0 };
+/** `duplicates`: how many were already left out before the job started (an upload skips them while saving). */
+export async function runPipeline(store: PipelineStore, ai: Ai, log: (msg: string) => void = () => undefined, duplicates = 0): Promise<JobState> {
+  const state: JobState = { status: "importing", stage: 0, done: 0, total: 0, duplicates, dead: 0 };
   const push = (patch: Partial<JobState> = {}) => { Object.assign(state, patch); return store.setState({ ...state }); };
 
   try {

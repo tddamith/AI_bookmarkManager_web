@@ -83,8 +83,8 @@ export function HeroBanner() {
       {/* copy: scroll parallax only (readable text) */}
       <motion.div style={{ ...layer, y: textY, opacity: textOpacity }} className="relative z-10 flex min-w-0 flex-[1_1_440px] flex-col gap-6">
         <p className="hero-in text-sm text-ink-soft" style={{ "--d": 0 } as React.CSSProperties}>
-          AI bookmark manager —<br />
-          for Chrome, Edge and Brave
+          AI bookmark manager add-on —<br />
+          Chrome add-on · Firefox add-on coming
         </p>
         <h1
           id="hero-title"

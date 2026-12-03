@@ -2,9 +2,9 @@ import { parallax as cfg } from "@/lib/parallax-config";
 import { BandDecor } from "@/components/motion/band-decor";
 import { ParallaxLayer } from "@/components/motion/parallax-layer";
 import { Reveal } from "@/components/motion/reveal";
+import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
-import { BookmarkIcon } from "@/components/ui/icons";
 import { container, SectionHeading } from "@/components/ui/section-heading";
 import { PayNote, ProPrice } from "@/components/plans/pro-price";
 import { formatPrice, PRICING } from "@/config/pricing";
@@ -16,8 +16,12 @@ export const faqs = [
     "Yes. The Free plan keeps unlimited bookmarks forever. Pro adds unlimited AI, tidy-up and sync.",
   ],
   [
+    "Is there a Chrome add-on or Firefox add-on?",
+    "Tidypin is a Chrome add-on today and also works in Edge and Brave. The Firefox add-on is coming soon.",
+  ],
+  [
     "Which browsers does it work in?",
-    "Chrome, Edge and Brave today. Firefox is planned.",
+    "Chrome, Edge and Brave today. The Firefox add-on is coming soon.",
   ],
   [
     "Does Tidypin read the pages I visit?",
@@ -267,26 +271,30 @@ export function CtaFooter() {
             className="flex items-center gap-2.5 no-underline"
             aria-label="Tidypin home"
           >
-            <span className="flex size-7 items-center justify-center rounded-full bg-lime">
-              <BookmarkIcon size={12} fill="#111111" />
-            </span>
-            <span className="font-semibold tracking-[0.06em] text-white">
-              TIDYPIN
+            <Image src="/icon.png" alt="" width={32} height={32} className="size-8" />
+            <span className="text-lg font-bold tracking-[-0.02em] text-white">
+              tidypin
             </span>
           </Link>
           <nav aria-label="Footer" className="flex flex-wrap gap-6">
-            <a
+            <Link href="/chrome-addon" className="text-footer-text underline-offset-4 hover:text-white">
+              Chrome add-on
+            </Link>
+            <Link href="/firefox-addon" className="text-footer-text underline-offset-4 hover:text-white">
+              Firefox add-on
+            </Link>
+            <Link
               href={links.privacy}
               className="text-footer-text underline-offset-4 hover:text-white"
             >
               Privacy
-            </a>
-            <a
+            </Link>
+            <Link
               href={links.terms}
               className="text-footer-text underline-offset-4 hover:text-white"
             >
               Terms
-            </a>
+            </Link>
             <a
               href={links.contact}
               className="text-footer-text underline-offset-4 hover:text-white"

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight, CheckCircle } from "@/components/ui/icons";
 import { ProPrice, useSavingPercent } from "@/components/plans/pro-price";
 import { PRICING, formatPrice } from "@/config/pricing";
-import { billingErrorMessage, formatDate, planOf, type Catalog, type SubscriptionState } from "@/lib/plans";
+import { billingErrorMessage, formatDate, planOf, proFeatureList, type Catalog, type SubscriptionState } from "@/lib/plans";
 import { links } from "@/lib/site";
 
 /** Prices come from src/config/pricing.ts (what checkout charges); the API catalog adds availability and Pro's limits. */
@@ -31,12 +31,7 @@ export function PlanPicker({ catalog, current }: { catalog: Catalog; current: Su
 
   const isPro = current?.pro === true;
   const autoRenew = isPro && current?.autoRenew === true;
-  const proFeatures = [
-    pro.limits.ai_credits ? `${pro.limits.ai_credits.toLocaleString()} AI suggestions and summaries a month` : "Unlimited AI suggestions and summaries",
-    "One-tap tidy-up",
-    "Dashboard insights and For you picks",
-    pro.limits.devices ? `Sync on up to ${pro.limits.devices} devices` : "Sync on all devices",
-  ];
+  const proFeatures = proFeatureList(pro);
 
   async function chooseFree() {
     if (busy) return;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { FolderIcon } from "@/components/import/folder-icon";
 import { UploadBookmarks } from "@/components/import/upload-bookmarks";
 import { folderTones, importLog, nf, useSyncStatus, type SyncStatus } from "@/components/import/use-sync-status";
@@ -39,13 +40,15 @@ function stageLine(data: SyncStatus | null, done: boolean) {
   return `${label}${nf(data.processed)} of ${nf(data.total)}`;
 }
 
-export function ImportProgress() {
+export function ImportProgress({ email }: { email: string | null }) {
   const router = useRouter();
   const { data, error, retry } = useSyncStatus();
   const done = data?.status === "done";
   const failed = data?.status === "error";
   // "Waiting" = nothing to sort yet. Idle with bookmarks already in the library just means the pipeline is about to start.
   const waiting = !data || (data.status === "idle" && data.library === 0 && data.processed === 0);
+  // The side panel or an upload was driving the import and has gone quiet (closed, or it failed): let the user upload instead.
+  const stalled = data?.status === "importing" && data.source !== "server" && (data.ageSec ?? 0) > 60;
 
   // Everything finished in the side panel → move on to "All sorted".
   useEffect(() => {
@@ -76,7 +79,7 @@ export function ImportProgress() {
           <span>{percent}%</span>
         </div>
         <div className="h-2.5 overflow-hidden rounded-[5px] border border-ink" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Import progress">
-          <div className="h-full border-r border-ink bg-lime transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+          <div className={`h-full bg-lime transition-[width] duration-700 ease-out motion-reduce:transition-none ${percent > 0 ? "border-r border-ink" : ""}`} style={{ width: `${percent}%` }} />
         </div>
       </div>
 
@@ -108,13 +111,23 @@ export function ImportProgress() {
         </section>
       )}
 
-      {!done && !failed && (waiting || (data?.status === "idle")) && <UploadBookmarks />}
+      {stalled && (
+        <p role="status" className="border-l-2 border-ink bg-white px-3 py-2 text-sm">
+          No progress for over a minute. Reopen the side panel to continue, or upload a bookmarks file.
+        </p>
+      )}
+
+      {!done && <UploadBookmarks offer={!failed && (waiting || data?.status === "idle" || stalled)} />}
 
       {!done && waiting && !error && (
-        <p className="text-sm text-ink-muted">
-          Nothing yet? Open the Tidypin side panel, make sure it is signed in with this same account, and choose “Bring my bookmarks”.
-          If you just updated the extension, reload it from the extensions page first.
-        </p>
+        <div className="flex flex-col items-start gap-3 text-sm text-ink-muted">
+          <p className="m-0">
+            Nothing yet? Open the Tidypin side panel and sign in {email ? <>as <strong className="font-medium text-ink">{email}</strong></> : "with this same account"}.
+            Your bookmarks sync once you’re signed in. If you just updated the extension, reload it from the extensions page first.
+          </p>
+          <p className="m-0">Side panel using a different email? Your bookmarks are in that account, so they won’t show up here.</p>
+          <SignOutButton to="/signin?next=/import" label="Sign in with that account" />
+        </div>
       )}
 
       {failed && (

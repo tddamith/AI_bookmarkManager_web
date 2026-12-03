@@ -1,12 +1,15 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/landing/header-hero";
-import { getSession } from "@/lib/session";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
+import { resolveSession } from "@/lib/session";
 
 const steps = ["01 — Get started", "02 — Import", "03 — All sorted"];
 
 async function Gate({ from, children }: { from: string; children: ReactNode }) {
-  if (!(await getSession())) redirect(`/signin?next=${from}`);
+  const session = await resolveSession();
+  if (session === "unavailable") return <ServiceUnavailable />;
+  if (!session) redirect(`/signin?next=${from}`);
   return <>{children}</>;
 }
 

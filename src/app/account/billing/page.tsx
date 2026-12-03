@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BillingManager } from "@/components/billing/billing-manager";
 import { Logo } from "@/components/landing/header-hero";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
 import { getOverview } from "@/lib/billing";
-import { getSession } from "@/lib/session";
+import { resolveSession } from "@/lib/session";
 import { links } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 async function Gate({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable") return <ServiceUnavailable />;
   if (!session) redirect(`/signin?next=${encodeURIComponent(links.billing)}`);
   if (!session.verified) redirect("/verify");
   const { checkout } = await searchParams;

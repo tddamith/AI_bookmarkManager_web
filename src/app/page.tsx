@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — AI bookmark manager that organizes itself` },
+  title: { absolute: `${siteConfig.name} — AI Bookmark Manager Chrome & Firefox Add-on` },
   alternates: { canonical: "/" },
 };
 
@@ -22,7 +22,8 @@ const pageJsonLd = {
       name: siteConfig.name,
       url: absoluteUrl("/"),
       applicationCategory: "BrowserApplication",
-      operatingSystem: "Chrome, Edge, Brave",
+      operatingSystem: "Chrome, Edge, Brave, Firefox",
+      browserRequirements: "Requires Chrome, Edge or Brave. Firefox add-on coming soon.",
       description: siteConfig.description,
     },
     {

@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/landing/header-hero";
 import { DecideLater } from "@/components/plans/decide-later";
+import { HatchStrip } from "@/components/plans/hatch-strip";
 import { PlanPicker } from "@/components/plans/plan-picker";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
 import { getCatalog, getOverview } from "@/lib/billing";
-import { getSession } from "@/lib/session";
+import { resolveSession } from "@/lib/session";
 import { links } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
 };
 
 async function Gate() {
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable") return <ServiceUnavailable />;
   if (!session) redirect(`/signin?next=${links.plans}`);
   if (!session.verified) redirect("/verify");
   const [catalog, overview] = await Promise.all([getCatalog(), getOverview(session.token).catch(() => null)]);
@@ -30,6 +33,7 @@ export default function PlansPage() {
         <Logo />
         <DecideLater />
       </header>
+      <HatchStrip />
       <main id="main" className="mx-auto flex w-full max-w-[1040px] grow flex-col gap-8 px-6 py-14">
         <Suspense fallback={null}>
           <Gate />

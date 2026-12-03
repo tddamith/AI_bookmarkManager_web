@@ -63,6 +63,8 @@ export function clearSessionCookie(res: NextResponse, request: Request) {
 export const jsonError = (message: string, status: number, extra: Record<string, unknown> = {}) =>
   NextResponse.json({ message, ...extra }, { status, headers: { "cache-control": "no-store" } });
 
+export const busy = () => jsonError("The service is busy. Try again in a moment.", 503);
+
 export const unreachable = () => jsonError("We couldn't reach the server. Check your connection and try again.", 502);
 
 /** Parses a JSON object body; null for wrong content type or malformed JSON. */

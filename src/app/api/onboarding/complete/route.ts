@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { ONBOARDED_COOKIE } from "@/lib/auth";
 import { markOnboarded } from "@/lib/auth-store";
-import { getSession } from "@/lib/session";
+import { busy } from "@/lib/backend";
+import { resolveSession } from "@/lib/session";
 
 /** Records that the user has seen the Get started screen, so it is never shown again. */
 export async function POST() {
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable") return busy();
   if (!session) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   await markOnboarded(session.userId);
   const res = NextResponse.json({ ok: true });

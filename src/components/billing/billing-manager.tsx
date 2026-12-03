@@ -16,7 +16,6 @@ const secondary = `${pill} border-[1.5px] border-ink text-ink hover:bg-white dis
 const row = "flex min-h-11 items-center justify-between gap-4 border-t border-ink py-2 text-[15px]";
 
 const banners: Record<string, string> = {
-  success: "Payment received — welcome to Pro.",
   changed: "Your billing period was updated. The new price applies from your next renewal.",
   pending: "Thanks. PayPal is still confirming your payment. This page updates by itself.",
   cancelled: "Checkout was cancelled. Nothing was charged.",
@@ -87,11 +86,11 @@ export function BillingManager({ initial, checkout }: { initial: BillingOverview
     const t = setInterval(async () => {
       polls.current += 1;
       const d = await load(true);
-      if (d?.subscription.pro) { setNotice(banners.success); clearInterval(t); void loadExtras(); }
+      if (d?.subscription.pro) { clearInterval(t); router.replace(links.paymentSuccess); }
       if (polls.current >= 12) clearInterval(t);
     }, 5000);
     return () => clearInterval(t);
-  }, [checkout, data?.subscription.pro, load, loadExtras]);
+  }, [checkout, data?.subscription.pro, load, router]);
 
   async function act(name: string, path: string, body?: unknown, redirect = false) {
     if (busy) return;

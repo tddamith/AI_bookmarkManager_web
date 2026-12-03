@@ -35,7 +35,7 @@ function fetchStatus() {
   return inflight;
 }
 
-async function startPipeline(why: string) {
+export async function startPipeline(why: string) {
   importLog(`starting the background pipeline (${why})`);
   try {
     const res = await fetch("/api/sync/pipeline", { method: "POST" });

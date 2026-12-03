@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { PortalApp } from "@/components/portal/portal-app";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
 import { getSource, hasBookmarks } from "@/lib/library";
 import { sidebarData } from "@/lib/library-store";
-import { getSession } from "@/lib/session";
+import { resolveSession } from "@/lib/session";
 import { links } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,7 +20,13 @@ async function Session({
   searchParams: Promise<{ fresh?: string }>;
 }) {
   const { fresh } = await searchParams;
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable")
+    return (
+      <main id="main" className="mx-auto flex min-h-screen w-full max-w-[560px] items-center px-6">
+        <ServiceUnavailable />
+      </main>
+    );
   if (!session) redirect("/signin?next=/dashboard");
   if (!session.verified) redirect("/verify");
   if (!session.onboarded) redirect(links.welcome); // first visit: show Get started once

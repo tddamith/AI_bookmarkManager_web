@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { Logo } from "@/components/landing/header-hero";
 import { VerifyForm } from "@/components/verify/verify-form";
 import { safeNext } from "@/lib/auth";
-import { afterVerifyPath, getSession } from "@/lib/session";
+import { ServiceUnavailable } from "@/components/ui/service-unavailable";
+import { afterVerifyPath, resolveSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Verify email",
@@ -22,7 +23,13 @@ const emailTag = (email: string) => createHash("sha256").update(email.trim().toL
 
 async function Content({ searchParams }: { searchParams: Promise<Params> }) {
   const { next, code, email, autocopy } = await searchParams;
-  const session = await getSession();
+  const session = await resolveSession();
+  if (session === "unavailable")
+    return (
+      <main id="main" className="mx-auto flex w-full max-w-[560px] grow items-start px-6 py-16">
+        <ServiceUnavailable />
+      </main>
+    );
   if (!session) {
     // Keep the email link's parameters through sign-in so the code is still there afterwards.
     const own = new URLSearchParams();
@@ -33,8 +40,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
   const wellFormed = typeof code === "string" && /^\d{6}$/.test(code);
   const mismatch = wellFormed && Boolean(email) && Boolean(session.email) && email !== emailTag(session.email!);
   const prefill = wellFormed && !mismatch ? { code: code!, autocopy: autocopy === "1" } : null;
-  // Explicit ?next wins; otherwise: no plan chosen yet → plan screen, else on to welcome.
-  const dest = next ? safeNext(next) : afterVerifyPath(session);
+  const dest = afterVerifyPath(session, next ? safeNext(next) : undefined);
   if (session.verified) redirect(dest); // already verified: nothing to do
   return (
     <div className="flex grow flex-wrap">

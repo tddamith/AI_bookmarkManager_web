@@ -1,12 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { importLog } from "@/components/import/use-sync-status";
+import { importLog, startPipeline } from "@/components/import/use-sync-status";
 import { parseBookmarksHtml } from "@/lib/bookmarks-file";
 
 const BATCH = 500;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function put(body: unknown) {
   importLog("upload → PUT /api/sync/library", Object.keys(body as object).join(","));
@@ -14,8 +12,12 @@ async function put(body: unknown) {
   if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { message?: string }).message ?? "Upload failed.");
 }
 
-/** Reads an exported bookmarks file in the browser and sends it to the sync API in batches. */
-export function UploadBookmarks() {
+/**
+ * Reads an exported bookmarks file in the browser and sends it to the sync API in batches.
+ * `offer` says whether to invite a new upload. The box also stays while its own upload runs or has an error to show: the upload
+ * itself moves the import to "importing", which must not remove the component that is doing the work.
+ */
+export function UploadBookmarks({ offer }: { offer: boolean }) {
   const id = useId();
   const [state, setState] = useState<{ busy: boolean; message?: string }>({ busy: false });
 
@@ -33,16 +35,19 @@ export function UploadBookmarks() {
       for (let i = 0; i < bookmarks.length; i += BATCH) {
         await put({ bookmarks: bookmarks.slice(i, i + BATCH).map((b) => ({ ...b, folderName: b.folderId ? names.get(b.folderId) : null })), import: { stage: i + BATCH >= bookmarks.length ? 1 : 0 } });
       }
-      // Same stages the side panel reports, so the same steps tick: duplicates (the API drops them while saving) → folders → tags.
-      await put({ import: { stage: 2 } }); await sleep(1100);
-      await put({ import: { stage: 3 } }); await sleep(1100);
-      await put({ import: { stage: 3, status: "done" } });
-      importLog("upload finished; the progress screen will move on to “All sorted”");
+      // Saved. "idle" hands the library to the server pipeline (duplicates → folders → tags and summaries), which this page
+      // follows. If it can't be started now, the page's status polling starts it.
+      await put({ import: { status: "idle" } });
+      await startPipeline("upload");
+      importLog("upload finished; sorting continues on the server");
       setState({ busy: false });
     } catch (e) {
-      setState({ busy: false, message: e instanceof Error ? e.message : "Upload failed." });
+      const reason = e instanceof Error ? e.message : "Upload failed.";
+      setState({ busy: false, message: `${reason} When you choose the file again, bookmarks already saved are skipped.` });
     }
   }
+
+  if (!offer && !state.busy && !state.message) return null;
 
   return (
     <div className="flex flex-col gap-2 border border-ink p-5">
@@ -56,7 +61,7 @@ export function UploadBookmarks() {
         onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }}
         className="text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-pill file:border-[1.5px] file:border-ink file:bg-transparent file:px-5 file:text-sm hover:file:bg-white disabled:opacity-50"
       />
-      {state.busy && <p className="text-sm" role="status">Uploading…</p>}
+      {state.busy && <p className="text-sm" role="status">Uploading… keep this tab open until it finishes.</p>}
       {state.message && <p role="alert" className="border-l-2 border-ink bg-white px-3 py-2 text-sm">{state.message}</p>}
     </div>
   );
